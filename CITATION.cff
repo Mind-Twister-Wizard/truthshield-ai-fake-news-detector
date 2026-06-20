@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+title: TruthShield AI Fake News Detector
+message: If you use this project, please cite it as below.
+type: software
+authors:
+  - family-names: Raj
+    given-names: Alok
+year: 2026
+license: MIT
+url: https://github.com/Mind-Twister-Wizard/truthshield-ai-fake-news-detector

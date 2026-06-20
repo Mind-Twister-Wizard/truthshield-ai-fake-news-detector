@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: truthshield-ai-fake-news-detector
+    env: python
+    plan: free
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: gunicorn app:app --timeout 180 --workers 1
+    envVars:
+      - key: RAPIDAPI_HOST
+        value: real-time-news-data.p.rapidapi.com

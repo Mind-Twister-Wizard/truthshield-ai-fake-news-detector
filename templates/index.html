@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>TruthShield AI - Fake News Detector</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="bg-orb orb-one"></div>
+    <div class="bg-orb orb-two"></div>
+
+    <nav class="navbar">
+        <div class="brand">
+            <div class="brand-icon">🛡️</div>
+            <div>
+                <h1>TruthShield AI</h1>
+                <p>AI-Powered Fake News Detection</p>
+            </div>
+        </div>
+
+        <div class="status-pills">
+            <span class="pill {{ 'ok' if model_loaded else 'bad' }}">
+                {{ 'Model Ready' if model_loaded else 'Model Missing' }}
+            </span>
+
+            <span class="pill {{ 'ok' if rapidapi_configured else 'warn' }}">
+                {{ 'Live News API On' if rapidapi_configured else 'ML Only Mode' }}
+            </span>
+        </div>
+    </nav>
+
+    <main class="page">
+        <section class="hero">
+            <div class="hero-text">
+                <span class="eyebrow">Machine Learning + Real-Time News Verification</span>
+
+                <h2>Check whether a news claim looks real or suspicious.</h2>
+
+                <p>
+                    Paste a headline and article text. The system uses a trained lightweight
+                    machine learning model and server-side RapidAPI verification. Users do not
+                    need to enter any API key.
+                </p>
+            </div>
+
+            <div class="hero-card">
+                <div class="score-ring">
+                    <span>AI</span>
+                </div>
+                <p>Text Pattern Analysis + Live News Coverage</p>
+            </div>
+        </section>
+
+        <section class="grid">
+            <div class="input-card glass">
+                <h3>Analyze News</h3>
+
+                <label for="title">Headline</label>
+                <input
+                    id="title"
+                    type="text"
+                    placeholder="Example: Reserve Bank announces digital payment security guidelines"
+                >
+
+                <label for="text">Article / Claim Text</label>
+                <textarea
+                    id="text"
+                    placeholder="Paste the news article, social media claim, or paragraph here..."
+                ></textarea>
+
+                <div class="button-row">
+                    <button id="analyzeBtn" onclick="analyzeNews()">🔍 Analyze News</button>
+                    <button class="secondary" onclick="clearForm()">Clear</button>
+                </div>
+
+                <p class="small-note">
+                    Tip: Use a full headline plus article paragraph for better predictions.
+                </p>
+            </div>
+
+            <div class="result-card glass">
+                <h3>Result</h3>
+
+                <div id="emptyState" class="empty-state">
+                    <div class="empty-icon">📰</div>
+                    <p>Your prediction result will appear here.</p>
+                </div>
+
+                <div id="resultBox" class="hidden">
+                    <div id="verdictBadge" class="verdict-badge">WAITING</div>
+
+                    <div class="confidence-line">
+                        <span>Confidence</span>
+                        <strong id="confidenceText">0%</strong>
+                    </div>
+
+                    <div class="meter">
+                        <div id="confidenceBar"></div>
+                    </div>
+
+                    <p id="explanation" class="explanation"></p>
+                    <p id="advice" class="advice"></p>
+
+                    <div class="score-grid">
+                        <div>
+                            <span>AI Model Score</span>
+                            <strong id="modelScore">N/A</strong>
+                        </div>
+
+                        <div>
+                            <span>Live Web Score</span>
+                            <strong id="webScore">N/A</strong>
+                        </div>
+
+                        <div>
+                            <span>Sources Checked</span>
+                            <strong id="sourcesChecked">0</strong>
+                        </div>
+                    </div>
+
+                    <div id="sourcesSection" class="sources-section hidden">
+                        <h4>Matched Sources</h4>
+                        <div id="sourcesList"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="metrics glass">
+            <h3>Your Model Performance</h3>
+
+            {% set metrics_data = metrics if metrics else {} %}
+
+            {% set accuracy_value = metrics_data.get("accuracy") %}
+            {% set precision_value = metrics_data.get("precision_fake", metrics_data.get("precision")) %}
+            {% set recall_value = metrics_data.get("recall_fake", metrics_data.get("recall")) %}
+            {% set f1_value = metrics_data.get("f1_fake", metrics_data.get("f1")) %}
+            {% set roc_auc_value = metrics_data.get("roc_auc") %}
+
+            <div class="metric-grid">
+                <div>
+                    <strong>
+                        {% if accuracy_value is not none %}
+                            {{ "%.2f"|format(accuracy_value * 100) }}%
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </strong>
+                    <span>Accuracy</span>
+                </div>
+
+                <div>
+                    <strong>
+                        {% if precision_value is not none %}
+                            {{ "%.2f"|format(precision_value * 100) }}%
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </strong>
+                    <span>Precision</span>
+                </div>
+
+                <div>
+                    <strong>
+                        {% if recall_value is not none %}
+                            {{ "%.2f"|format(recall_value * 100) }}%
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </strong>
+                    <span>Recall</span>
+                </div>
+
+                <div>
+                    <strong>
+                        {% if f1_value is not none %}
+                            {{ "%.2f"|format(f1_value * 100) }}%
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </strong>
+                    <span>F1 Score</span>
+                </div>
+
+                <div>
+                    <strong>
+                        {% if roc_auc_value is not none %}
+                            {{ "%.2f"|format(roc_auc_value * 100) }}%
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </strong>
+                    <span>ROC-AUC</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="workflow glass">
+            <h3>How it works</h3>
+
+            <div class="workflow-grid">
+                <div>
+                    <span>1</span>
+                    <p>User enters a news headline and article text.</p>
+                </div>
+
+                <div>
+                    <span>2</span>
+                    <p>The system cleans and prepares the text.</p>
+                </div>
+
+                <div>
+                    <span>3</span>
+                    <p>The trained machine learning model analyzes fake-news writing patterns.</p>
+                </div>
+
+                <div>
+                    <span>4</span>
+                    <p>The model predicts whether the claim looks REAL or FAKE.</p>
+                </div>
+
+                <div>
+                    <span>5</span>
+                    <p>RapidAPI checks real-time news coverage from online sources.</p>
+                </div>
+
+                <div>
+                    <span>6</span>
+                    <p>The final verdict appears with confidence, score, and matched sources.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>TruthShield AI · Built with Flask, Machine Learning, and RapidAPI</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

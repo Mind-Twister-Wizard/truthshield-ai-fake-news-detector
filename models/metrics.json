@@ -1,0 +1,23 @@
+{
+  "accuracy": 0.9766666666666667,
+  "precision_fake": 0.9880546075085325,
+  "recall_fake": 0.965,
+  "f1_fake": 0.9763912310286678,
+  "confusion_matrix": [
+    [
+      593,
+      7
+    ],
+    [
+      21,
+      579
+    ]
+  ],
+  "train_samples": 4800,
+  "test_samples": 1200,
+  "labels": {
+    "0": "REAL",
+    "1": "FAKE"
+  },
+  "model_type": "TF-IDF + Logistic Regression (Render Free Lightweight)"
+}
